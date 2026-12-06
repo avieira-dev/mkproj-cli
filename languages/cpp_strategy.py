@@ -12,8 +12,10 @@ import os
 from utils import (
     create_directory,
     create_from_template,
-    get_license_path    
+    get_license_path,
+    ProjectContext
 )
+
 
 def get_cpp_structure(docker_support = False):
     dirs = [
@@ -39,10 +41,10 @@ def get_cpp_structure(docker_support = False):
 
     return dirs, files
 
-def setup_cpp(name, readme_title, readme_description, readme_overview, username, license, year, docker_support = False):
-    root_directory = name
-    image_docker_name = container_name = project_name_cmake = name.replace(' ', '-').replace('_', '-').lower()
-    license_path = get_license_path(license)
+def setup_cpp(ctx: ProjectContext) -> str:
+    root_directory = ctx.name
+    image_docker_name = container_name = project_name_cmake = ctx.name.replace(' ', '-').replace('_', '-').lower()
+    license_path = get_license_path(ctx.license)
 
     for folder in ['src/core', 'include/core', 'build', 'tests', 'external', 'assets', 'docs']:
         create_directory(os.path.join(root_directory, folder))
@@ -51,12 +53,12 @@ def setup_cpp(name, readme_title, readme_description, readme_overview, username,
         'image_docker_name': image_docker_name,
         'container_name': container_name,
         'project_name_cmake': project_name_cmake,
-        'readme_title': readme_title,
-        'readme_description': readme_description,
-        'readme_overview': readme_overview,
-        'readme_author': username,
-        'year': year,
-        'holder': username
+        'readme_title': ctx.readme_title,
+        'readme_description': ctx.readme_description,
+        'readme_overview': ctx.readme_overview,
+        'readme_author': ctx.author,
+        'year': ctx.year,
+        'holder': ctx.author
     }
 
     create_from_template('cpp/cpp_cmake.txt', os.path.join(root_directory, 'CMakeLists.txt'), context)
@@ -65,7 +67,7 @@ def setup_cpp(name, readme_title, readme_description, readme_overview, username,
     create_from_template('cpp/cpp_main.txt', os.path.join(root_directory, 'src', 'core', 'main.cpp'), context)
     create_from_template(license_path, os.path.join(root_directory, 'LICENSE'), context)
 
-    if docker_support:
+    if ctx.docker:
         create_from_template('cpp/cpp_dockerfile.txt', os.path.join(root_directory, 'Dockerfile'), context)
         create_from_template('cpp/cpp_compose.txt', os.path.join(root_directory, 'compose.yaml'), context)
 

@@ -12,8 +12,10 @@ import os
 from utils import (
     create_directory,
     create_from_template,
-    get_license_path    
+    get_license_path,
+    ProjectContext
 )
+
 
 def get_python_structure(name, docker_support = False):
     default_directory = name.replace(' ', '-').replace('_', '-').lower()
@@ -38,28 +40,28 @@ def get_python_structure(name, docker_support = False):
 
     return dirs, files
 
-def setup_python(name, readme_title, readme_description, readme_overview, username, email, license, year, docker_support = False):
-    root_directory = name
-    default_directory = project_name_toml = container_name = image_docker_name = name.replace(' ', '-').replace('_', '-').lower()
-    license_path = get_license_path(license)
+def setup_python(ctx: ProjectContext) -> str:
+    root_directory = ctx.name
+    default_directory = project_name_toml = container_name = image_docker_name = ctx.name.replace(' ', '-').replace('_', '-').lower()
+    license_path = get_license_path(ctx.license)
 
     for folder in [f'src/{default_directory}', 'tests', 'docs', 'scripts', 'assets']:
         create_directory(os.path.join(root_directory, folder))
 
     context = {
-        'readme_title': readme_title,
-        'readme_description': readme_description,
-        'readme_overview': readme_overview,
-        'readme_author': username,
+        'readme_title': ctx.readme_title,
+        'readme_description': ctx.readme_description,
+        'readme_overview': ctx.readme_overview,
+        'readme_author': ctx.author,
         'project_name_toml': project_name_toml,
-        'description_toml': readme_description,
-        'name': username,
-        'email': email,
+        'description_toml': ctx.readme_description,
+        'name': ctx.author,
+        'email': ctx.email,
         'default_directory': default_directory,
         'image_docker_name': image_docker_name,
         'container_name': container_name,
-        'year': year,
-        'holder': username
+        'year': ctx.year,
+        'holder': ctx.author
     }
 
     create_from_template('python/py_project.txt', os.path.join(root_directory, 'pyproject.toml'), context)
@@ -68,7 +70,7 @@ def setup_python(name, readme_title, readme_description, readme_overview, userna
     create_from_template('python/py_main.txt', os.path.join(root_directory, f'src/{default_directory}', 'main.py'), context)
     create_from_template(license_path, os.path.join(root_directory, 'LICENSE'), context)
 
-    if docker_support:
+    if ctx.docker:
         create_from_template('python/py_dockerfile.txt', os.path.join(root_directory, 'Dockerfile'), context)
         create_from_template('python/py_compose.txt', os.path.join(root_directory, 'compose.yaml'), context)
 

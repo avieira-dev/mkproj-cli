@@ -12,8 +12,10 @@ import os
 from utils import (
     create_directory,
     create_from_template,
-    get_license_path    
+    get_license_path,
+    ProjectContext
 )
+
 
 def get_web_structure(docker_support):
     dirs = [
@@ -40,26 +42,26 @@ def get_web_structure(docker_support):
 
     return dirs, files
 
-def setup_web(name, readme_title, readme_description, readme_overview, username, license, year, docker_support = False):
-    root_directory = project_name_json = image_docker_name = container_name = name
-    project_index_title = ' '.join(word.capitalize() for word in name.replace('-', ' ').replace('_', ' ').split())
-    license_path = get_license_path(license)
+def setup_web(ctx: ProjectContext) -> str:
+    root_directory = project_name_json = image_docker_name = container_name = ctx.name
+    project_index_title = ' '.join(word.capitalize() for word in ctx.name.replace('-', ' ').replace('_', ' ').split())
+    license_path = get_license_path(ctx.license)
 
     for folder in ['src/assets/css', 'src/assets/js', 'src/assets/images', 'src/assets/favicon', 'src/components', 'src/pages']:
         create_directory(os.path.join(root_directory, folder))
 
     context = {
         'project_name_json': project_name_json,
-        'username': username,
+        'username': ctx.author,
         'project_index_title': project_index_title,
         'image_docker_name': image_docker_name,
         'container_name': container_name,
-        'readme_title': readme_title,
-        'readme_description': readme_description,
-        'readme_overview': readme_overview,
-        'readme_author': username,
-        'year': year,
-        'holder': username
+        'readme_title': ctx.readme_title,
+        'readme_description': ctx.readme_description,
+        'readme_overview': ctx.readme_overview,
+        'readme_author': ctx.author,
+        'year': ctx.year,
+        'holder': ctx.author
     }
 
     create_from_template('web/web_index.txt', os.path.join(root_directory, 'src', 'index.html'), context)
@@ -70,7 +72,7 @@ def setup_web(name, readme_title, readme_description, readme_overview, username,
     create_from_template('web/web_json.txt', os.path.join(root_directory, 'package.json'), context)
     create_from_template(license_path, os.path.join(root_directory, 'LICENSE'), context)
 
-    if docker_support:
+    if ctx.docker:
         create_from_template('web/web_dockerfile.txt', os.path.join(root_directory, 'Dockerfile'), context)
         create_from_template('web/web_compose.txt', os.path.join(root_directory, 'compose.yaml'), context)
 

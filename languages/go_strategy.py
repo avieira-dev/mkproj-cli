@@ -12,8 +12,10 @@ import os
 from utils import (
     create_directory,
     create_from_template,
-    get_license_path
+    get_license_path,
+    ProjectContext
 )
+
 
 def get_go_structure(docker_support = False):
     dirs = [
@@ -35,24 +37,27 @@ def get_go_structure(docker_support = False):
 
     return dirs, files
 
-def setup_go(name, readme_title, readme_description, readme_overview, module, username, license, year, docker_support = False):
-    root_directory = image_docker_name = container_name = project_name_go = name
-    license_path = get_license_path(license)
+def setup_go(ctx: ProjectContext) -> str:
+    if ctx.go_module is None:
+        raise ValueError('go_module is required for go projects')
+
+    root_directory = image_docker_name = container_name = project_name_go = ctx.name
+    license_path = get_license_path(ctx.license)
 
     for folder in ['cmd', 'internal', 'pkg']:
         create_directory(os.path.join(root_directory, folder))
 
     context = {
-        'readme_title': readme_title,
-        'readme_description': readme_description,
-        'readme_overview': readme_overview,
-        'readme_author': username,
-        'module_path': module,
+        'readme_title': ctx.readme_title,
+        'readme_description': ctx.readme_description,
+        'readme_overview': ctx.readme_overview,
+        'readme_author': ctx.author,
+        'module_path': ctx.go_module,
         'project_name_go': project_name_go,
         'image_docker_name': image_docker_name,
         'container_name': container_name,
-        'year': year,
-        'holder': username
+        'year': ctx.year,
+        'holder': ctx.author
     }
 
     create_from_template('go/go_mod.txt', os.path.join(root_directory, 'go.mod'), context)
@@ -61,7 +66,7 @@ def setup_go(name, readme_title, readme_description, readme_overview, module, us
     create_from_template('go/go_main.txt', os.path.join(root_directory, 'cmd', 'main.go'), context)
     create_from_template(license_path, os.path.join(root_directory, 'LICENSE'), context)
 
-    if docker_support:
+    if ctx.docker:
         create_from_template('go/go_dockerfile.txt', os.path.join(root_directory, 'Dockerfile'), context)
         create_from_template('go/go_compose.txt', os.path.join(root_directory, 'compose.yaml'), context)
 

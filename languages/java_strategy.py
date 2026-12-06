@@ -12,8 +12,10 @@ import os
 from utils import (
     create_directory,
     create_from_template,
-    get_license_path    
+    get_license_path,
+    ProjectContext
 )
+
 
 def get_java_structure(name, user_input, gui_choice, docker_support = False):
     project_clean = name.replace(' ', '').replace('-', '').replace('_', '').lower()
@@ -50,16 +52,19 @@ def get_java_structure(name, user_input, gui_choice, docker_support = False):
 
     return dirs, files
 
-def setup_java(name, readme_title, readme_description, readme_overview, user_input, gui_choice, username, license, year, docker_support = False):
-    project_clean = name.replace(' ', '').replace('-', '').replace('_', '').lower()
-    root_directory = image_docker_name = container_name = name
-    license_path = get_license_path(license)
+def setup_java(ctx: ProjectContext) -> str:
+    if ctx.java_domain is None:
+        raise ValueError('java_domain is required for java projects')
 
-    if '.' in user_input:
-        base_package = user_input.replace(' ', '').replace('-', '_')
+    project_clean = ctx.name.replace(' ', '').replace('-', '').replace('_', '').lower()
+    root_directory = image_docker_name = container_name = ctx.name
+    license_path = get_license_path(ctx.license)
+
+    if '.' in ctx.java_domain:
+        base_package = ctx.java_domain.replace(' ', '').replace('-', '_')
         full_package_name = f'{base_package}.{project_clean}'
     else:
-        user_clean = user_input.replace(' ', '').replace('-', '').replace('_', '')
+        user_clean = ctx.java_domain.replace(' ', '').replace('-', '').replace('_', '')
         full_package_name = f'com.{user_clean}.{project_clean}'
 
     # Convert the package (br.com.test) into folders (br/com/test)
@@ -71,18 +76,18 @@ def setup_java(name, readme_title, readme_description, readme_overview, user_inp
         'full_package_name': full_package_name,
         'image_docker_name': image_docker_name,
         'container_name': container_name,
-        'readme_title': readme_title,
-        'readme_description': readme_description,
-        'readme_overview': readme_overview,
-        'readme_author': username,
-        'year': year,
-        'holder': username
+        'readme_title': ctx.readme_title,
+        'readme_description': ctx.readme_description,
+        'readme_overview': ctx.readme_overview,
+        'readme_author': ctx.author,
+        'year': ctx.year,
+        'holder': ctx.author
     }
 
     create_directory(full_package_path)
     create_directory(os.path.join(root_directory, 'src', 'main', 'resources'))
 
-    if gui_choice == '2':
+    if ctx.java_gui_choice == '2':
         for folder in ['model', 'view', 'controller']:
             create_directory(os.path.join(full_package_path, folder))
 
@@ -91,7 +96,7 @@ def setup_java(name, readme_title, readme_description, readme_overview, user_inp
     create_from_template('java/java_readme.txt', os.path.join(root_directory, 'README.md'), context)
     create_from_template(license_path, os.path.join(root_directory, 'LICENSE'), context)
 
-    if docker_support:
+    if ctx.docker:
         create_from_template('java/java_dockerfile.txt', os.path.join(root_directory, 'Dockerfile'), context)
         create_from_template('java/java_compose.txt', os.path.join(root_directory, 'compose.yaml'), context)
 
