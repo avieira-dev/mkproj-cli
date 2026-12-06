@@ -18,6 +18,7 @@ from utils import (
     git_automation,
     preview_and_confirm_structure,
     print_robot,
+    ProjectContext,
     read_config,
     save_project,
     select_menu,
@@ -43,6 +44,7 @@ from languages import (
     setup_web,
 )
 
+
 STRATEGIES = [
     ('C', setup_c, Colors.CYAN),
     ('C++', setup_cpp, Colors.BLUE),
@@ -66,13 +68,6 @@ def command_new():
     author = config['author']
     email = config['email']
     year = str(datetime.now().year)
-
-    context = {
-        'user':   author,
-        'holder': author,
-        'email':  email,
-        'year':   year
-    }
 
     print(f'{Colors.BOLD}Select Strategy:{Colors.END} {Colors.DIM}(Use ↑/↓ arrows and Enter){Colors.END}\n')
 
@@ -112,17 +107,35 @@ def command_new():
                     break
             else:
                 readme_title, readme_description, readme_overview = get_readme_data(raw_name)
+                go_module = None
+                java_domain = None
+                java_gui_choice = None
                 
                 if lang_name == 'Go (Golang)':
-                    context['module'] = get_module_go(safe_name)
+                    go_module = get_module_go(safe_name)
                 elif lang_name == 'Java':
-                    context['user'], context['gui_choice'] = get_java_data()
+                    java_domain, java_gui_choice = get_java_data()
                 
                 option_license = add_license()
                 lic_map = {'1': 'MIT', '2': 'Apache', '3': 'GNU GPL', '4': 'None'}
                 selected_license = lic_map.get(option_license, 'None')
 
                 use_docker = get_docker_choice()
+
+                ctx = ProjectContext(
+                    name=safe_name,
+                    author=author,
+                    email=email,
+                    license=selected_license,
+                    year=year,
+                    docker=use_docker,
+                    readme_title=readme_title,
+                    readme_description=readme_description,
+                    readme_overview=readme_overview,
+                    go_module=go_module,
+                    java_domain=java_domain,
+                    java_gui_choice=java_gui_choice
+                )
 
                 if lang_name == 'C':
                     dirs, files = get_c_structure(use_docker)
@@ -131,7 +144,7 @@ def command_new():
                 elif lang_name == 'Go (Golang)':
                     dirs, files = get_go_structure(use_docker)
                 elif lang_name == 'Java':
-                    dirs, files = get_java_structure(safe_name, context['user'], context['gui_choice'],use_docker)
+                    dirs, files = get_java_structure(safe_name, java_domain, java_gui_choice,use_docker)
                 elif lang_name == 'Python':
                     dirs, files = get_python_structure(safe_name, use_docker)
                 elif lang_name == 'Rust':
@@ -142,13 +155,7 @@ def command_new():
                     dirs, files = get_web_structure(use_docker)
 
                 if preview_and_confirm_structure(dirs, files):
-                    if lang_name == "Go (Golang)":
-                        project_dir = setup_func(safe_name, readme_title, readme_description, readme_overview, context['module'], author, selected_license, year, use_docker)
-                    elif lang_name == "Java":
-                        project_dir = setup_func(safe_name, readme_title, readme_description, readme_overview, context['user'], context['gui_choice'], author, selected_license, year, use_docker)
-                    else:
-                        project_dir = setup_func(safe_name, readme_title, readme_description, readme_overview, author, selected_license, year, use_docker)
-
+                    project_dir = setup_func(ctx)
                     break
 
         print(f'\n{Colors.DIM}⚙ Building project...{Colors.END}')

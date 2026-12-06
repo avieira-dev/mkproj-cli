@@ -12,8 +12,10 @@ import os
 from utils import (
     create_directory,
     create_from_template,
-    get_license_path    
+    get_license_path,
+    ProjectContext 
 )
+
 
 def get_typescript_structure(docker_support = False):
     dirs = [
@@ -35,9 +37,9 @@ def get_typescript_structure(docker_support = False):
 
     return dirs, files
 
-def setup_typescript(name, readme_title, readme_description, readme_overview, username, license, year, docker_support = False):
-    root_directory = project_name_ts = image_docker_name = container_name = name
-    license_path = get_license_path(license)
+def setup_typescript(ctx: ProjectContext) -> str:
+    root_directory = project_name_ts = image_docker_name = container_name = ctx.name
+    license_path = get_license_path(ctx.license)
 
     for folder in ['src', 'tests']:
         create_directory(os.path.join(root_directory, folder))
@@ -46,13 +48,13 @@ def setup_typescript(name, readme_title, readme_description, readme_overview, us
         'image_docker_name': image_docker_name,
         'container_name': container_name,
         'project_name_ts': project_name_ts,
-        'ts_description': readme_description,
-        'readme_title': readme_title,
-        'readme_description': readme_description,
-        'readme_overview': readme_overview,
-        'readme_author': username,
-        'year': year,
-        'holder': username
+        'ts_description': ctx.readme_description,
+        'readme_title': ctx.readme_title,
+        'readme_description': ctx.readme_description,
+        'readme_overview': ctx.readme_overview,
+        'readme_author': ctx.author,
+        'year': ctx.year,
+        'holder': ctx.author
     }
     
     create_from_template('typescript/ts_config.txt', os.path.join(root_directory, 'tsconfig.json'), context)
@@ -62,7 +64,7 @@ def setup_typescript(name, readme_title, readme_description, readme_overview, us
     create_from_template('typescript/ts_index.txt', os.path.join(root_directory, 'src', 'index.ts'), context)
     create_from_template(license_path, os.path.join(root_directory, 'LICENSE'), context)
 
-    if docker_support:
+    if ctx.docker:
         create_from_template('typescript/ts_dockerfile.txt', os.path.join(root_directory, 'Dockerfile'), context)
         create_from_template('typescript/ts_compose.txt', os.path.join(root_directory, 'compose.yaml'), context)
 
