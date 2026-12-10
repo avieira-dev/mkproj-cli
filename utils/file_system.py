@@ -20,9 +20,10 @@ class UnsafePathError(ValueError):
 def create_directory(path):
     os.makedirs(path, exist_ok=True)
 
-def create_file(file):
-    with open(file, 'w', encoding='utf-8'):
-        pass
+def create_file(file: str | Path) -> None:
+    file_path = Path(file)
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    file_path.touch(exist_ok=True)
 
 def resolve_inside(base_dir: Path, user_path: str) -> Path:
     """Return the absolute path of user_path inside base_dir, or raise UnsafePathError."""
