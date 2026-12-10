@@ -3,6 +3,7 @@ FILE: utils/file_system.py
 DESCRIPTION: Core utility for file and directory manipulation.
 RESPONSIBILITIES:
   - Create project directory structures recursively
+  - Resolve user-provided paths safely inside a base directory
   - Load and parse project templates using string substitution
   - Write final processed content to disk with UTF-8 encoding
   - Resolve absolute paths for templates regardless of execution context
@@ -12,12 +13,31 @@ import os
 from pathlib import Path
 from string import Template
 
+
+class UnsafePathError(ValueError):
+    """A user-provided path would end up outside the project root."""
+
 def create_directory(path):
     os.makedirs(path, exist_ok=True)
 
 def create_file(file):
     with open(file, 'w', encoding='utf-8'):
         pass
+
+def resolve_inside(base_dir: Path, user_path: str) -> Path:
+    """Return the absolute path of user_path inside base_dir, or raise UnsafePathError."""
+
+    base_resolved = base_dir.resolve()
+
+    if Path(user_path).is_absolute():
+        raise UnsafePathError(f'Absolute paths are not allowed: {user_path}')
+
+    candidate = (base_resolved / user_path).resolve()
+
+    if not candidate.is_relative_to(base_resolved):
+        raise UnsafePathError(f'Path escapes the project directory: {user_path}')
+
+    return candidate
 
 def create_from_template(template_rel_path, target_path, variables):
     base_dir = Path(__file__).resolve().parent.parent
