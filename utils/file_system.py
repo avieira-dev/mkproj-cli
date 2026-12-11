@@ -7,6 +7,7 @@ RESPONSIBILITIES:
   - Load and parse project templates using string substitution
   - Write final processed content to disk with UTF-8 encoding
   - Resolve absolute paths for templates regardless of execution context
+  - Validate project names as single, plain directory names
 """
 
 import os
@@ -39,6 +40,16 @@ def resolve_inside(base_dir: Path, user_path: str) -> Path:
         raise UnsafePathError(f'Path escapes the project directory: {user_path}')
 
     return candidate
+
+def validate_project_name(name: str) -> None:
+    """Raise UnsafePathError unless name is a single, plain directory name."""
+
+    invalid_names = {'', '.', '..'}
+    if name in invalid_names:
+        raise UnsafePathError(f'Project name cannot be empty, "." or "..": {name}')
+
+    if name != Path(name).name:
+        raise UnsafePathError(f'Project name cannot contain path separators: {name}')
 
 def create_from_template(template_rel_path, target_path, variables):
     base_dir = Path(__file__).resolve().parent.parent
