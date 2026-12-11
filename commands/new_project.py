@@ -192,6 +192,9 @@ def command_new():
 
         return project_dir
 
+    except UnsafePathError as e:
+        print(f'{Colors.RED}✖ Error: {e}{Colors.END}\n')
+        return None
     except Exception as e:
         print(f'\n{Colors.RED}✖ Unexpected error: {e}{Colors.END}\n')
         return None
