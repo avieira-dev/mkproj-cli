@@ -2,24 +2,38 @@
 FILE: languages/custom_strategy.py
 DESCRIPTION: Strategy for bootstrapping projects with custom directory and file structures.
 RESPONSIBILITIES:
-  - Create custom directory trees specified by the user
-  - Create custom files specified by the user
-  - Handle root directory path resolution safely
+  - Validate every custom path inside the project directory before writing anything
+  - Reject files that resolve to the project directory itself
+  - Create the project directory, the custom directories and the custom files
 """
 
-import os
+from pathlib import Path
 from utils import (
     create_directory, 
-    create_file
+    create_file,
+    resolve_inside,
+    UnsafePathError
 )
 
-def setup_custom(name, dirs, files):
-    root_directory = name
 
-    for folder in dirs:
-        create_directory(os.path.join(root_directory, folder))
+def setup_custom(name, dirs, files) -> str:
+    base_dir = Path(name)
 
-    for file in files:
-        create_file(os.path.join(root_directory, file))
+    resolved_dirs = [resolve_inside(base_dir, item) for item in dirs]
+    resolved_files = [resolve_inside(base_dir, item) for item in files]
 
-    return root_directory
+    project_resolved = base_dir.resolve()
+
+    for item, path in zip(files, resolved_files):
+        if path == project_resolved:
+            raise UnsafePathError(f'File path points to the project directory itself: {item}')
+
+    create_directory(project_resolved)
+
+    for path in resolved_dirs:
+        create_directory(path)
+
+    for path in resolved_files:
+        create_file(path)
+
+    return name
