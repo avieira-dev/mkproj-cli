@@ -22,6 +22,8 @@ from utils import (
     read_config,
     save_project,
     select_menu,
+    UnsafePathError,
+    validate_project_name
 )
 
 from languages import (
@@ -87,6 +89,12 @@ def command_new():
         safe_name = raw_name.replace(' ', '_').replace('-', '_').lower()
     else:
         safe_name = raw_name.replace(' ', '-').replace('_', '-').lower()
+
+    try:
+        validate_project_name(safe_name)
+    except UnsafePathError as e:
+        print(f'{Colors.RED}✖ Error: {e}{Colors.END}\n')
+        return None
 
     if safe_name != raw_name:
         print(f'  {Colors.YELLOW}↳ Adjusted directory name to: {safe_name}{Colors.END}')
@@ -184,6 +192,9 @@ def command_new():
 
         return project_dir
 
+    except UnsafePathError as e:
+        print(f'{Colors.RED}✖ Error: {e}{Colors.END}\n')
+        return None
     except Exception as e:
         print(f'\n{Colors.RED}✖ Unexpected error: {e}{Colors.END}\n')
         return None
