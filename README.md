@@ -35,6 +35,7 @@
     - [First-time setup](#first-time-setup)
     - [Creating a project](#creating-a-project)
     - [Listing projects](#listing-projects)
+- [Development](#development)
 - [Project Structure](#project-structure)
 - [Roadmap](#roadmap)
 - [Author](#author)
@@ -91,6 +92,9 @@
 ---
 
 ## Installation
+
+> [!NOTE]  
+> mkproj requires **Python 3.10 or newer**.
 
 ### 1. Clone the repository
 
@@ -158,6 +162,26 @@ Follow the interactive menu to select a language, enter your project name, custo
 ```bash
 mkproj list
 ```
+
+---
+
+## Development
+
+mkproj has no runtime dependencies. To work on it, create a virtual environment and install `pytest`:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install pytest
+```
+
+Run the test suite from the repository root:
+
+```bash
+pytest
+```
+
+Use `pytest -v` to list every test case.
 
 ---
 
@@ -253,6 +277,9 @@ mkproj-cli/
 │       ├── web_json.txt
 │       ├── web_readme.txt
 │       └── web_style.txt
+├── tests/
+│   ├── test_custom_strategy.py
+│   └── test_file_system.py
 ├── utils/ 
 │   ├── __init__.py
 │   ├── banner.py
@@ -261,12 +288,14 @@ mkproj-cli/
 │   ├── file_system.py
 │   ├── history.py
 │   ├── license.py
+│   ├── project_context.py
 │   ├── prompter.py
 │   ├── robot.py
 │   └── terminal_commands.py
 ├── .gitignore
 ├── LICENSE
 ├── main.py
+├── pyproject.toml
 └── README.md
 ```
 
