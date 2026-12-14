@@ -277,6 +277,9 @@ mkproj-cli/
 │       ├── web_json.txt
 │       ├── web_readme.txt
 │       └── web_style.txt
+├── tests/
+│   ├── test_custom_strategy.py
+│   └── test_file_system.py
 ├── utils/ 
 │   ├── __init__.py
 │   ├── banner.py
@@ -285,12 +288,14 @@ mkproj-cli/
 │   ├── file_system.py
 │   ├── history.py
 │   ├── license.py
+│   ├── project_context.py
 │   ├── prompter.py
 │   ├── robot.py
 │   └── terminal_commands.py
 ├── .gitignore
 ├── LICENSE
 ├── main.py
+├── pyproject.toml
 └── README.md
 ```
 
