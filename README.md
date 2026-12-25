@@ -3,7 +3,7 @@
     <p>A fast and flexible CLI tool to scaffold structured projects in multiple programming languages.</p>
     <p>
         <img src="https://img.shields.io/badge/version-v3.0.0-4c1?style=flat-square"/>
-        <img src="https://img.shields.io/badge/status-stable-2ea44f?style=flat-square"/>
+        <img src="https://img.shields.io/badge/status-under--maintenance-d29922?style=flat-square"/>
         <img src="https://img.shields.io/badge/platform-Linux%20%2F%20macOS-FCC624?style=flat-square&logo=linux&logoColor=black"/>
         <img src="https://img.shields.io/badge/maintenance-active-1f6feb?style=flat-square"/>
         <img src="https://img.shields.io/badge/language-Python-3572A5?style=flat-square&logo=python&logoColor=white"/>
@@ -13,17 +13,10 @@
 
 ---
 
-## Overview
-
-**mkproj** eliminates the repetitive work of setting up new projects. Whether you are starting a microservice in Python, a system tool in C/C++, or an enterprise application in Java, mkproj generates a professional, consistent directory tree and all necessary boilerplate — in seconds.
-
-> [!IMPORTANT]  
-> **mkproj v3.0.0** is now stable. This major release introduces custom structure scaffolding, interactive project previews, global configuration, color-coded menus, Docker support, and streamlined project creation workflows.
-
----
-
 ## Table of Contents
 
+- [Overview](#overview)
+- [Project Status](#project-status)
 - [Showcase](#showcase)
 - [Features](#features)
 - [Supported Languages](#supported-languages)
@@ -40,6 +33,33 @@
 - [Roadmap](#roadmap)
 - [Author](#author)
 - [License](#license)
+
+---
+
+## Overview
+
+**mkproj** eliminates the repetitive work of setting up new projects. Whether you are starting a microservice in Python, a system tool in C/C++, or an enterprise application in Java, mkproj generates a professional, consistent directory tree and all necessary boilerplate — in seconds.
+
+> [!IMPORTANT]
+> **mkproj v3.0.0** introduced custom structure scaffolding, interactive project previews, global configuration, color-coded menus, Docker support, and streamlined project creation workflows.
+
+---
+
+## Project Status
+
+> [!WARNING]
+> **mkproj is currently under maintenance.**
+>
+> A comprehensive review of the codebase is underway to improve reliability, consistency, and overall software quality.
+>
+> Several bugs and inconsistencies have been identified and are being tracked through GitHub Issues.
+>
+> During this maintenance period:
+> - Existing features are being reviewed and tested.
+> - Identified bugs are being addressed incrementally.
+> - Improvements to code quality and test coverage are being implemented.
+>
+> The project remains available for experimentation. However, some features may not behave as expected until the maintenance process is completed.
 
 ---
 
